@@ -1,0 +1,28 @@
+name: build-check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run rule tests
+        run: node --test test/*.test.js
+        working-directory: boss-greet-src
+      - name: Rebuild bundle
+        run: node scripts/build.js
+        working-directory: boss-greet-src
+      - name: Bundle must be up to date
+        run: |
+          if [ -n "$(git status --porcelain boss_zhipin_batch_greet.user.js)" ]; then
+            echo "::error::boss_zhipin_batch_greet.user.js 与 src 不同步，请在本地执行 node boss-greet-src/scripts/build.js 后重新提交"
+            git --no-pager diff --stat boss_zhipin_batch_greet.user.js
+            exit 1
+          fi

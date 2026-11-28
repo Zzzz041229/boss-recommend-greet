@@ -1,0 +1,10 @@
+{
+  "name": "boss-greet-helper",
+  "private": true,
+  "type": "module",
+  "description": "BOSS 直聘推荐牛人采集与批量打招呼脚本的源码",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js"
+  }
+}
