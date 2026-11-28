@@ -95,6 +95,17 @@ export async function scan() {
     ? '开始预览：会切换天津岗位并扫描，但不实际点击'
     : '开始执行：自动切换天津岗位，按每岗目标扫描并打招呼');
 
+  // 降级模式：不碰职位下拉，只处理当前页面已经加载出来的这个岗位列表。
+  if (cfg.singleJob) {
+    log('单岗位模式：只处理当前列表，不切换岗位（请手动切到目标岗位）');
+    var soloTarget = cfg.previewOnly ? Infinity : Math.min(cfg.totalCap, GREET_CAP);
+    await processJob(soloTarget, '当前岗位');
+    state.running = false;
+    updateUI();
+    log('全部结束：共看 ' + state.scanned + ' 人，匹配 ' + state.matched + ' 人，已打招呼 ' + state.greeted + ' 个');
+    return;
+  }
+
   var jobs = await listTianjinJobs();
   if (!jobs.length) {
     log('没有找到标题含“天津”的岗位，请确认职位下拉已打开，或在高级设置里填选择器');

@@ -48,20 +48,8 @@ export function getJobTrigger() {
   return top[0] || null;
 }
 
-export function findJobOptions() {
-  var cfg = state.cfg;
-  var list = [];
-  if (cfg.jobOptionSelector) {
-    try { list = slice(document.querySelectorAll(cfg.jobOptionSelector)); } catch (e) {}
-  } else {
-    for (var i = 0; i < BOSS.jobOptionSelectors.length; i++) {
-      try { list = list.concat(slice(document.querySelectorAll(BOSS.jobOptionSelectors[i]))); } catch (e) {}
-    }
-    if (!list.length) {
-      try { list = slice(document.querySelectorAll(BOSS.jobOptionFallback)); } catch (e) {}
-    }
-  }
-
+// 标准选择器命中后的过滤。BOSS 改版换了 class 名时这里会全部落空，走 looseScan 兜底。
+function pickOptions(list) {
   var trigger = getJobTrigger();
   var tr = trigger ? trigger.getBoundingClientRect() : null;
   var seen = {};
@@ -93,6 +81,76 @@ export function findJobOptions() {
     out.push({ text: t, el: el });
   });
   return out;
+}
+
+// 几何 + 文本特征兜底：不依赖任何 class 名，只要求「在职位入口下方、可见、行高像选项、文本含天津」。
+function looseScan(trigger) {
+  var tr = trigger ? trigger.getBoundingClientRect() : null;
+  var nodes = document.querySelectorAll('div, li, a, dd, dt, section, p');
+  var cand = [];
+
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    if (el.closest && el.closest('#wb-boss-greet-panel')) continue;
+    var r = el.getBoundingClientRect();
+    if (r.width < 150 || r.height < 18 || r.height > 110) continue;
+    if (!visible(el)) continue;
+    if (tr) {
+      if (r.top < tr.top - 10) continue;
+      if (r.top > tr.bottom + 900) continue;
+    }
+    cand.push({ el: el, area: r.width * r.height, top: r.top });
+  }
+
+  // 从上到下、同位置优先取最小（最内层）的那个，避免把整块容器当成选项。
+  cand.sort(function (a, b) { return a.top - b.top || a.area - b.area; });
+
+  var out = [];
+  var seen = {};
+  for (var j = 0; j < cand.length && out.length < 60; j++) {
+    var t = triggerText(cand[j].el);
+    if (!t || t.length > BOSS.jobTextMaxLen) continue;
+    if (t.indexOf(BOSS.tianjinKeyword) < 0) continue;
+    if (t.length < 10 && !/元\/单|\d+-\d+K|\d+K|薪/.test(t)) continue;
+    if (seen[t]) continue;
+    seen[t] = true;
+    out.push({ text: t, el: cand[j].el });
+  }
+  return out;
+}
+
+export function findJobOptions(diag) {
+  var cfg = state.cfg || {};
+  var d = diag || null;
+  var list = [];
+
+  if (cfg.jobOptionSelector) {
+    try { list = slice(document.querySelectorAll(cfg.jobOptionSelector)); } catch (e) {}
+    if (d) d.push('自定义选择器命中 ' + list.length);
+  } else {
+    for (var i = 0; i < BOSS.jobOptionSelectors.length; i++) {
+      var got = [];
+      try { got = slice(document.querySelectorAll(BOSS.jobOptionSelectors[i])); } catch (e) {}
+      if (got.length) {
+        list = list.concat(got);
+        if (d) d.push(BOSS.jobOptionSelectors[i] + ' 命中 ' + got.length);
+      }
+    }
+    if (!list.length) {
+      try { list = slice(document.querySelectorAll(BOSS.jobOptionFallback)); } catch (e) {}
+      if (d) d.push('fallback 命中 ' + list.length);
+    }
+  }
+
+  var out = pickOptions(list);
+  if (out.length) {
+    if (d) d.push('标准识别 ' + out.length);
+    return out;
+  }
+
+  var loose = looseScan(getJobTrigger());
+  if (d) d.push('几何兜底命中 ' + loose.length);
+  return loose;
 }
 
 export async function openJobDropdown() {
