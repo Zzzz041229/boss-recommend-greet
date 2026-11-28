@@ -5,6 +5,22 @@ import { findCards, findGreetButton, parseCard } from '../boss/page.js';
 import { getJobTrigger, findJobOptions } from '../boss/jobs.js';
 import { VERSION } from '../config.js';
 
+// 部分站点启用 Trusted Types / 严格 CSP 后，直接给 innerHTML 赋值会抛错。
+// 这里退化为 DOMParser 解析后逐节点导入，避开 innerHTML sink。
+function setHTML(el, html) {
+  try { el.innerHTML = html; return true; } catch (e) {}
+  try {
+    var doc = new DOMParser().parseFromString('<div id="__wb_root">' + html + '</div>', 'text/html');
+    var root = doc.getElementById('__wb_root');
+    if (!root) return false;
+    while (root.firstChild) el.appendChild(document.importNode(root.firstChild, true));
+    return true;
+  } catch (e) {
+    console.error('[BOSS打招呼] 面板 DOM 构建失败', e);
+    return false;
+  }
+}
+
 function readInputs() {
   var cfg = state.cfg;
   cfg.totalCap = clampInt(document.getElementById('wb-totalcap').value, 1, 150, 150);
@@ -77,7 +93,7 @@ function stopAll() {
 export function buildPanel() {
   var panel = document.createElement('div');
   panel.id = 'wb-boss-greet-panel';
-  panel.innerHTML = '' +
+  setHTML(panel, '' +
     '<div class="wb-hd"><span>推荐牛人 · 天津多岗位打招呼 <i class="wb-ver">v' + VERSION + '</i></span><span id="wb-fold">－</span></div>' +
     '<div class="wb-bd" id="wb-body">' +
       '<div class="wb-row"><span>状态：</span><b id="wb-status">空闲</b><span class="wb-spacer"></span><span id="wb-count">已看 0 · 匹配 0 · 招呼 0/150</span></div>' +
@@ -116,8 +132,9 @@ export function buildPanel() {
       '</details>' +
       '<div class="wb-log" id="wb-log"></div>' +
       '<div class="wb-tip">只处理标题含“天津”的岗位；跳过“继续沟通”；每批查看指定数量，命中就打招呼，不保存/导出信息。</div>' +
-    '</div>';
+    '</div>');
   document.body.appendChild(panel);
+  if (!panel.firstChild) console.error('[BOSS打招呼] 面板构建结果为空，可能被页面 CSP 拦截');
   return panel;
 }
 

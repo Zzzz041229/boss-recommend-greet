@@ -1,6 +1,6 @@
 # BOSS直聘 推荐牛人 · 天津多岗位打招呼
 
-> 版本 2.3.5 ｜ 适用于 ScriptCat / Tampermonkey ｜ MIT License
+> 版本 2.3.6 ｜ 适用于 ScriptCat / Tampermonkey ｜ MIT License
 > 仓库：https://github.com/Zzzz041229/boss-recommend-greet
 
 在 BOSS 直聘「推荐牛人」页，自动切换标题含「天津」的岗位，逐个浏览候选人，按你设置的年龄 / 性别 / 关键词判断，命中且按钮是「打招呼」时自动点击。已经沟通过的「继续沟通」一律跳过，不会重复打扰。
@@ -182,6 +182,7 @@ BOSS 前端改版会导致选择器失效，这是这类脚本的固有问题，
 
 | 版本 | 变更 |
 |---|---|
+| 2.3.6 | 面板构建改用 DOMParser 兜底，避开页面 CSP / Trusted Types 对 `innerHTML` 的拦截 |
 | 2.3.5 | 启动加异常兜底：面板创建失败时在页面左上角显示红色错误浮标；body 未就绪改为轮询等待 |
 | 2.3.4 | 补 `@downloadURL` / `@updateURL`，脚本管理器可自动检查更新 |
 | 2.3.3 | 匹配范围放宽到 `/web/chat*`，避免页面路径变化导致不注入；控制台输出注入自检日志；面板标题显示版本号 |

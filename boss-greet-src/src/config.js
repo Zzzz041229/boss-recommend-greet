@@ -1,6 +1,6 @@
 export const STORE_KEY = 'wb_boss_greet_cfg_v3';
 export const GREET_CAP = 150;
-export const VERSION = '2.3.5';
+export const VERSION = '2.3.6';
 
 export const DEFAULTS = {
   autoScroll: true,
