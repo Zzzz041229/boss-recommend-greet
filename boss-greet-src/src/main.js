@@ -18,17 +18,30 @@ function showFatal(msg) {
   } catch (e) {}
 }
 
+// 页面禁用 F12 时看不到控制台，把运行状态写到标题上，肉眼即可判断脚本有没有跑。
+function markTitle(extra) {
+  try {
+    var clean = (document.title || '').replace(/^\[[^\]]*\]\s*/, '');
+    document.title = '[✓v' + VERSION + (extra ? ' ' + extra : '') + '] ' + clean;
+  } catch (e) {}
+}
+
 function boot() {
   if (document.getElementById('wb-boss-greet-panel')) {
     console.warn('[BOSS打招呼] v' + VERSION + ' 已存在面板，疑似重复注入（请只保留一个脚本管理器）');
     return;
   }
   try {
-    injectCSS();
+    var cssOK = injectCSS();
     initPanel();
-    console.info('[BOSS打招呼] v' + VERSION + ' 已注入：' + location.href);
+    markTitle(cssOK ? '' : '样式受限');
+    // SPA 切路由时页面会重写 title，补两次。
+    setTimeout(function () { markTitle(cssOK ? '' : '样式受限'); }, 1500);
+    setTimeout(function () { markTitle(cssOK ? '' : '样式受限'); }, 4000);
+    console.info('[BOSS打招呼] v' + VERSION + ' 已注入：' + location.href + '，样式' + (cssOK ? '正常' : '被 CSP 限制'));
   } catch (e) {
     console.error('[BOSS打招呼] 启动失败', e);
+    markTitle('失败');
     showFatal((e && e.message) || String(e));
   }
 }

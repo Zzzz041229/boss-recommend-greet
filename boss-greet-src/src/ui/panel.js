@@ -93,6 +93,14 @@ function stopAll() {
 export function buildPanel() {
   var panel = document.createElement('div');
   panel.id = 'wb-boss-greet-panel';
+  // 页面 CSP 拦掉 <style> 时的兜底：关键定位与配色走内联样式，保证面板至少可见可用。
+  var base = {
+    position: 'fixed', top: '16px', right: '16px', width: '340px', zIndex: '2147483647',
+    background: '#fff', color: '#222', border: '1px solid #d9d9d9', borderRadius: '8px',
+    boxShadow: '0 4px 16px rgba(0,0,0,.14)', textAlign: 'left',
+    font: '12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif'
+  };
+  Object.keys(base).forEach(function (k) { try { panel.style[k] = base[k]; } catch (e) {} });
   setHTML(panel, '' +
     '<div class="wb-hd"><span>推荐牛人 · 天津多岗位打招呼 <i class="wb-ver">v' + VERSION + '</i></span><span id="wb-fold">－</span></div>' +
     '<div class="wb-bd" id="wb-body">' +

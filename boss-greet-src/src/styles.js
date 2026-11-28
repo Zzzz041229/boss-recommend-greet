@@ -27,9 +27,15 @@ export const CSS = [
 ].join('\n');
 
 export function injectCSS() {
-  if (document.getElementById('wb-greet-style')) return;
-  var s = document.createElement('style');
-  s.id = 'wb-greet-style';
-  s.textContent = CSS;
-  document.head.appendChild(s);
+  if (document.getElementById('wb-greet-style')) return true;
+  // CSP 的 style-src 拦截后不会抛错，只会让 sheet 为 null，所以显式检测一次。
+  try {
+    var s = document.createElement('style');
+    s.id = 'wb-greet-style';
+    s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+    return !!s.sheet;
+  } catch (e) {
+    return false;
+  }
 }
