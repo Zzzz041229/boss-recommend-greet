@@ -6,16 +6,16 @@
 
 ### 方式一：链接安装（推荐）
 
-把本仓库推到 GitHub 后，用下面任一链接打开即可弹出脚本猫安装页：
+在装有 ScriptCat / Tampermonkey 的浏览器里打开下面任一链接，会直接弹出安装页：
 
 ```
-https://raw.githubusercontent.com/<你的用户名>/<仓库名>/main/boss_zhipin_batch_greet.user.js
+https://raw.githubusercontent.com/Zzzz041229/boss-recommend-greet/main/boss_zhipin_batch_greet.user.js
 ```
 
 国内建议用 jsDelivr 镜像（更快、raw 被墙时也能用）：
 
 ```
-https://cdn.jsdelivr.net/gh/<你的用户名>/<仓库名>@main/boss_zhipin_batch_greet.user.js
+https://cdn.jsdelivr.net/gh/Zzzz041229/boss-recommend-greet@main/boss_zhipin_batch_greet.user.js
 ```
 
 ### 方式二：本地文件安装
