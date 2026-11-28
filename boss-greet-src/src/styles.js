@@ -22,7 +22,8 @@ export const CSS = [
   '#wb-boss-greet-panel .wb-log div{margin-bottom:2px;}',
   '#wb-boss-greet-panel details{margin-top:6px;border-top:1px solid #f0f0f0;padding-top:6px;}',
   '#wb-boss-greet-panel summary{cursor:pointer;color:#1677ff;}',
-  '#wb-boss-greet-panel .wb-tip{color:#888;font-size:11px;margin-top:6px;}'
+  '#wb-boss-greet-panel .wb-tip{color:#888;font-size:11px;margin-top:6px;}',
+  '#wb-boss-greet-panel .wb-ver{font-style:normal;font-weight:400;font-size:11px;color:#999;}'
 ].join('\n');
 
 export function injectCSS() {

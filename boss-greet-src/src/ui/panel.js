@@ -3,6 +3,7 @@ import { loadCfg, saveCfg } from '../storage.js';
 import { scan } from '../scanner.js';
 import { findCards, findGreetButton, parseCard } from '../boss/page.js';
 import { getJobTrigger, findJobOptions } from '../boss/jobs.js';
+import { VERSION } from '../config.js';
 
 function readInputs() {
   var cfg = state.cfg;
@@ -77,7 +78,7 @@ export function buildPanel() {
   var panel = document.createElement('div');
   panel.id = 'wb-boss-greet-panel';
   panel.innerHTML = '' +
-    '<div class="wb-hd"><span>推荐牛人 · 天津多岗位打招呼</span><span id="wb-fold">－</span></div>' +
+    '<div class="wb-hd"><span>推荐牛人 · 天津多岗位打招呼 <i class="wb-ver">v' + VERSION + '</i></span><span id="wb-fold">－</span></div>' +
     '<div class="wb-bd" id="wb-body">' +
       '<div class="wb-row"><span>状态：</span><b id="wb-status">空闲</b><span class="wb-spacer"></span><span id="wb-count">已看 0 · 匹配 0 · 招呼 0/150</span></div>' +
       '<div class="wb-btns">' +
